@@ -7,6 +7,9 @@ data/*.db-*
 *.sqlite3
 data/corpus/.migrate_cache.json
 logs/
+# 企微回调运行态：cursor 与已处理 msgid
+.wecom_cursor.json
+.wecom_seen.json
 __pycache__/
 *.pyc
 .DS_Store

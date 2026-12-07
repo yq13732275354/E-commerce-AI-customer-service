@@ -22,6 +22,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 注册企微微信客服回调路由（WECOM_ENABLE=true 才挂载）
+if config.WECOM_ENABLE:
+    from app.wecom.callback import router as wecom_router
+    app.include_router(wecom_router)
+
 
 @app.on_event("startup")
 def _startup() -> None:

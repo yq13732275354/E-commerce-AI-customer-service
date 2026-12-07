@@ -51,11 +51,14 @@ def get_or_create(conn: sqlite3.Connection, session_id: str) -> dict:
             "pending_slot": row[3],
             "last_product_id": row[4],
         }
-    conn.execute(
-        "INSERT INTO sessions(session_id, active_scenario, offered_plans, pending_slot, updated_at) VALUES(?,?,?,?,?)",
-        (session_id, None, "[]", None, _now()),
-    )
-    conn.commit()
+    try:
+        conn.execute(
+            "INSERT INTO sessions(session_id, active_scenario, offered_plans, pending_slot, updated_at) VALUES(?,?,?,?,?)",
+            (session_id, None, "[]", None, _now()),
+        )
+        conn.commit()
+    except sqlite3.OperationalError:
+        pass  # readonly db：跳过写入，返回默认值
     return {
         "session_id": session_id,
         "active_scenario": None,
@@ -74,27 +77,33 @@ def save_session(
     pending_slot: str | None = None,
     last_product_id: str | None = None,
 ) -> None:
-    conn.execute(
-        "UPDATE sessions SET active_scenario=?, offered_plans=?, pending_slot=?, "
-        "last_product_id=?, updated_at=? WHERE session_id=?",
-        (
-            active_scenario,
-            json.dumps(offered_plans[-5:], ensure_ascii=False),
-            pending_slot,
-            last_product_id,
-            _now(),
-            session_id,
-        ),
-    )
-    conn.commit()
+    try:
+        conn.execute(
+            "UPDATE sessions SET active_scenario=?, offered_plans=?, pending_slot=?, "
+            "last_product_id=?, updated_at=? WHERE session_id=?",
+            (
+                active_scenario,
+                json.dumps(offered_plans[-5:], ensure_ascii=False),
+                pending_slot,
+                last_product_id,
+                _now(),
+                session_id,
+            ),
+        )
+        conn.commit()
+    except sqlite3.OperationalError:
+        pass  # readonly db：跳过
 
 
 def append(conn: sqlite3.Connection, session_id: str, role: str, content: str, plan_code: str | None = None) -> None:
-    conn.execute(
-        "INSERT INTO messages(session_id, role, content, plan_code, created_at) VALUES(?,?,?,?,?)",
-        (session_id, role, content, plan_code, _now()),
-    )
-    conn.commit()
+    try:
+        conn.execute(
+            "INSERT INTO messages(session_id, role, content, plan_code, created_at) VALUES(?,?,?,?,?)",
+            (session_id, role, content, plan_code, _now()),
+        )
+        conn.commit()
+    except sqlite3.OperationalError:
+        pass  # readonly db：跳过
 
 
 def recent(conn: sqlite3.Connection, session_id: str, limit: int = 6) -> list[dict]:
