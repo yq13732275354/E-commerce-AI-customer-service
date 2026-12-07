@@ -1,6 +1,5 @@
 """全局配置：路径、模型、数据文件位置。"""
 import os
-import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -8,16 +7,7 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
-
-def _named_llm_keys() -> dict[str, str]:
-    """命名密钥池：.env 里形如 DS1=sk-xxx 的变量，便于多 Key 轮换 / 灰度。"""
-    return {k: v for k, v in os.environ.items() if re.fullmatch(r"DS\d+", k) and v}
-
-
-LLM_KEYS = _named_llm_keys()
-LLM_KEY_NAME = os.getenv("LLM_KEY_NAME", "")
-# 优先用 LLM_KEY_NAME 指定的命名 Key，未指定或不存在时回退 DEEPSEEK_API_KEY
-API_KEY = LLM_KEYS.get(LLM_KEY_NAME) or os.getenv("DEEPSEEK_API_KEY", "")
+API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
 MODEL = os.getenv("LLM_MODEL", "deepseek/deepseek-chat")
 FALLBACK_MODEL = os.getenv("LLM_FALLBACK", "")
 
